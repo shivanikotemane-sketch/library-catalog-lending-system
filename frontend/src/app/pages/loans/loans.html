@@ -1,0 +1,120 @@
+
+<div class="loans-page">
+
+  <div class="page-header">
+    <div>
+      <h1>Loans Management</h1>
+      <p>Track borrowed books, due dates and returns</p>
+    </div>
+
+    <button class="add-button" (click)="resetForm(); showForm = true">
+      + Issue a Book
+    </button>
+  </div>
+
+  <!-- Issue/Edit Loan Form -->
+  <div class="loan-form" *ngIf="showForm">
+
+    <h2>{{ isEditing ? 'Edit Loan' : 'Issue a New Book' }}</h2>
+
+    <div class="form-grid">
+
+      <select [(ngModel)]="newLoan.memberName">
+        <option value="">Select Member</option>
+        <option *ngFor="let member of members" [value]="member">
+          {{ member }}
+        </option>
+      </select>
+
+      <select [(ngModel)]="newLoan.copyId" (change)="onCopySelected()">
+        <option value="">Select Book Copy</option>
+        <option *ngFor="let copy of availableCopies" [value]="copy.copyId">
+          {{ copy.bookTitle }} — {{ copy.copyId }}
+        </option>
+      </select>
+
+      <input type="date" [(ngModel)]="newLoan.borrowDate"
+        placeholder="Borrow Date">
+
+      <input type="date" [(ngModel)]="newLoan.dueDate"
+        placeholder="Due Date">
+
+    </div>
+
+    <div class="form-actions">
+      <button class="add-button"
+        (click)="isEditing ? updateLoan() : addLoan()">
+        {{ isEditing ? 'Update Loan' : 'Issue Book' }}
+      </button>
+
+      <button class="cancel-button" (click)="resetForm()">
+        Cancel
+      </button>
+    </div>
+  </div>
+
+  <!-- Search -->
+  <div class="search-box">
+    <input [(ngModel)]="searchText"
+      placeholder="Search by member, book, copy ID or status...">
+  </div>
+
+  <!-- Loans Table -->
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Member</th>
+          <th>Book Title</th>
+          <th>Copy ID</th>
+          <th>Borrow Date</th>
+          <th>Due Date</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let loan of filteredLoans">
+          <td>{{ loan.memberName }}</td>
+          <td>{{ loan.bookTitle }}</td>
+          <td>{{ loan.copyId }}</td>
+          <td>{{ loan.borrowDate }}</td>
+          <td>{{ loan.dueDate }}</td>
+
+          <td>
+            <span class="status" [ngClass]="getLoanStatus(loan).toLowerCase()">
+              {{ getLoanStatus(loan) }}
+            </span>
+          </td>
+
+          <td class="actions">
+            <button class="edit-button"
+              *ngIf="loan.status === 'Active'"
+              (click)="editLoan(loan)">
+              Edit
+            </button>
+
+            <button class="return-button"
+              *ngIf="loan.status === 'Active'"
+              (click)="returnLoan(loan)">
+              Return
+            </button>
+
+            <button class="delete-button"
+              (click)="deleteLoan(loan.id)">
+              Delete
+            </button>
+          </td>
+        </tr>
+
+        <tr *ngIf="filteredLoans.length === 0">
+          <td colspan="7" class="empty-message">
+            No loans found.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>

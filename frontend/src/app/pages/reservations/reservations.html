@@ -1,0 +1,116 @@
+
+<div class="reservations-page">
+
+  <div class="page-header">
+    <div>
+      <h1>Reservations</h1>
+      <p>Manage book reservations and requests</p>
+    </div>
+
+    <button class="add-button" (click)="resetForm(); showForm = true">
+      + New Reservation
+    </button>
+  </div>
+
+  <!-- Add/Edit Reservation Form -->
+  <div class="reservation-form" *ngIf="showForm">
+
+    <h2>{{ isEditing ? 'Edit Reservation' : 'Create Reservation' }}</h2>
+
+    <div class="form-grid">
+
+      <select [(ngModel)]="newReservation.memberName">
+        <option value="">Select Member</option>
+        <option *ngFor="let member of members" [value]="member">
+          {{ member }}
+        </option>
+      </select>
+
+      <input [(ngModel)]="newReservation.bookTitle"
+        placeholder="Book Title">
+
+      <input type="date"
+        [(ngModel)]="newReservation.reservationDate">
+
+    </div>
+
+    <div class="form-actions">
+      <button class="add-button"
+        (click)="isEditing ? updateReservation() : addReservation()">
+        {{ isEditing ? 'Update Reservation' : 'Save Reservation' }}
+      </button>
+
+      <button class="cancel-button" (click)="resetForm()">
+        Cancel
+      </button>
+    </div>
+  </div>
+
+  <!-- Search -->
+  <div class="search-box">
+    <input [(ngModel)]="searchText"
+      placeholder="Search by member, book or status...">
+  </div>
+
+  <!-- Reservations Table -->
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Member</th>
+          <th>Book Title</th>
+          <th>Reservation Date</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let reservation of filteredReservations">
+          <td>{{ reservation.memberName }}</td>
+          <td>{{ reservation.bookTitle }}</td>
+          <td>{{ reservation.reservationDate }}</td>
+
+          <td>
+            <span class="status"
+              [ngClass]="reservation.status.toLowerCase()">
+              {{ reservation.status }}
+            </span>
+          </td>
+
+          <td class="actions">
+            <button class="edit-button"
+              *ngIf="reservation.status === 'Pending'"
+              (click)="editReservation(reservation)">
+              Edit
+            </button>
+
+            <button class="fulfill-button"
+              *ngIf="reservation.status === 'Pending'"
+              (click)="fulfillReservation(reservation)">
+              Fulfill
+            </button>
+
+            <button class="cancel-reservation-button"
+              *ngIf="reservation.status === 'Pending'"
+              (click)="cancelReservation(reservation)">
+              Cancel
+            </button>
+
+            <button class="delete-button"
+              (click)="deleteReservation(reservation.id)">
+              Delete
+            </button>
+          </td>
+        </tr>
+
+        <tr *ngIf="filteredReservations.length === 0">
+          <td colspan="5" class="empty-message">
+            No reservations found.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
